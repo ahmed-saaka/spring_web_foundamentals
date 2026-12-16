@@ -7,3 +7,11 @@ target/
 .project
 .settings/
 .DS_Store
+
+# Local databases and credentials
+data/
+*.mv.db
+*.trace.db
+.env
+.env.*
+!.env.example
