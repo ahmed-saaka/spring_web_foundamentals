@@ -3,42 +3,103 @@ package com.frontline.tickets.repository;
 import com.frontline.tickets.model.TicketType;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
-import java.util.Comparator;
+
 import java.util.List;
-import java.util.Map;
+
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+
 
 @Repository
 public class TicketTypeRepository {
+  
+    private final JdbcTemplate jdbcTemplate;
 
-    private final Map<Long, TicketType> store = new ConcurrentHashMap<>();
-    private final AtomicLong sequence = new AtomicLong();
 
-    public TicketTypeRepository() {
-        save(new TicketType(null, 1L, "General admission", new BigDecimal("150.00"), 500));
-        save(new TicketType(null, 1L, "Early bird", new BigDecimal("100.00"), 50));
-        save(new TicketType(null, 2L, "Conference pass", new BigDecimal("300.00"), 5));
+
+    public TicketTypeRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+     //   save(new TicketType(null, 1L, "General admission", new BigDecimal("150.00"), 500));
+      //  save(new TicketType(null, 1L, "Early bird", new BigDecimal("100.00"), 50));
+       // save(new TicketType(null, 2L, "Conference pass", new BigDecimal("300.00"), 5));
     }
 
     public List<TicketType> findAll() {
-        return store.values().stream().sorted(Comparator.comparing(TicketType::getId)).toList();
-    }
+        return jdbcTemplate.query("SELECT * from ticket_types ORDER BY id", (rs, rowNum) -> new TicketType(
+            rs.getLong("id"),
+            rs.getLong("event_id"),
+            rs.getString("name"),
+            rs.getBigDecimal("price"),
+            rs.getInt("capacity"),
+            rs.getInt("claimed_count")
+        ));
+
+}
 
     public List<TicketType> findByEventId(Long eventId) {
-        return findAll().stream().filter(t -> t.getEventId().equals(eventId)).toList();
+         return jdbcTemplate.query("SELECT * FROM ticket_types WHERE event_id = ?",
+          (rs, numRow) -> new TicketType(
+             rs.getLong("id"),
+            rs.getLong("event_id"),
+            rs.getString("name"),
+            rs.getBigDecimal("price"),
+            rs.getInt("capacity"),
+            rs.getInt("claimed_count")
+         
+            
+          ),
+          eventId
+        );
+          
     }
 
-    public Optional<TicketType> findById(Long id) { return Optional.ofNullable(store.get(id)); }
+    public Optional<TicketType> findById(Long id){
+    
+        List <TicketType> tickettypes = jdbcTemplate.query("SELECt * from ticket_types where id = ?", (rs, rowNum) -> new TicketType(
+            rs.getLong("id"),
+            rs.getLong("event_id"),
+            rs.getString("name"),
+            rs.getBigDecimal("price"),
+            rs.getInt("capacity"),
+            rs.getInt("claimed_count")
+         ),
+       id
+        
+        );
+        return tickettypes.stream().findFirst();
+
+    }
 
     public TicketType save(TicketType t) {
-        Long id = t.getId() != null ? t.getId() : sequence.incrementAndGet();
-        TicketType saved = new TicketType(id, t.getEventId(), t.getName(), t.getPrice(), t.getCapacity());
-        store.put(id, saved);
-        return saved;
-    }
+        if (t.getId()== null){
+            Long id = jdbcTemplate.queryForObject("INSERT INTO ticket_types (event_id,name,price,capacity,claimed_count) VALUES(?, ?, ?, ? ,?) RETURNING Id",
+                Long.class,
+                t.getEventId(),
+                t.getName(),
+                t.getPrice(),
+                t.getCapacity(),
+                t.getClaimedCount()
+            );
+            return new TicketType(id, t.getEventId(),t.getName(),t.getPrice(), t.getCapacity(), t.getClaimedCount());
+        }
+        else
+        jdbcTemplate.update("UPDATE ticket_types SET event_id=?, name= ?, price=?, capacity= ?, claimed_count= ?  where id = ?",
+          t.getEventId(),
+           t.getName(),
+            t.getPrice(),
+            t.getCapacity(),
+             t.getClaimedCount(),
+            t.getId()
+           
+            );
+            return t;
 
-    public void deleteById(Long id) { store.remove(id); }
+    
+    }
+    
+
+    public void deleteById(Long id) {
+        jdbcTemplate.update("DELETE FROM ticket_types WHERE id = ?", id);
+    }
 }

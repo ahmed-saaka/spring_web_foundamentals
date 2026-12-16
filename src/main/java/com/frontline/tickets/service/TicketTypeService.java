@@ -30,12 +30,12 @@ public class TicketTypeService {
 
     public TicketTypeResponse create(Long eventId, TicketTypeRequest r) {
         requireEvent(eventId);
-        return toResponse(ticketTypes.save(new TicketType(null, eventId, r.name(), r.price(), r.capacity())));
+        return toResponse(ticketTypes.save(new TicketType(null, eventId, r.name(), r.price(), r.capacity(), 0)));
     }
 
     public TicketTypeResponse update(Long eventId, Long id, TicketTypeRequest r) {
-        find(eventId, id);
-        return toResponse(ticketTypes.save(new TicketType(id, eventId, r.name(), r.price(), r.capacity())));
+        TicketType existing = find(eventId, id);
+        return toResponse(ticketTypes.save(new TicketType(id, eventId, r.name(), r.price(), r.capacity(), existing.getClaimedCount())));
     }
 
     public void delete(Long eventId, Long id) {
