@@ -17,9 +17,9 @@ The latest test run completed successfully on 17 December 2026.
 | Test class | Tests | Failures |
 |---|---:|---:|
 | EventApiTest | 7 | 0 |
-| TicketClaimApiTest | 12 | 0 |
+| TicketClaimApiTest | 14 | 0 |
 | TicketTypeApiTest | 7 | 0 |
-| **Total** | **26** | **0** |
+| **Total** | **28** | **0** |
 
 Build result: **BUILD SUCCESS**
 
@@ -38,6 +38,8 @@ The ticket claim tests cover:
 - Preventing overselling when different customers attempt to claim limited tickets simultaneously.
 - Rejecting invalid claim quantities with `400 Bad Request` and field-level validation details.
 - Returning `404 Not Found` for an unknown event.
+- Returning `404 Not Found` when the requested ticket type does not exist.
+- Rejecting a ticket type that belongs to a different event with `404 Not Found`.
 - Rejecting requests that do not include the required `Idempotency-Key` header.
 
 The availability endpoint is also checked to confirm that ticket counts are updated correctly after successful claims and remain unchanged after rejected duplicate requests.

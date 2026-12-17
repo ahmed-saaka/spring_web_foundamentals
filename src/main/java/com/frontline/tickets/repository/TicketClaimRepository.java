@@ -40,14 +40,14 @@ public class TicketClaimRepository {
     }
 
     public boolean reserveTickets(Long ticketTypeId, int quantity) {
-        int reservedTicket = jdbcTemplate.update(
+        int updatedRows = jdbcTemplate.update(
                 "UPDATE ticket_types SET claimed_count = claimed_count + ? WHERE id = ? AND claimed_count + ? <= capacity",
                 quantity,
                 ticketTypeId,
                 quantity
         );
 
-        return reservedTicket > 0;
+        return updatedRows > 0;
     }
 
     public TicketClaim save(TicketClaim t, String idempotencyKey) {
@@ -69,7 +69,7 @@ public class TicketClaimRepository {
         );
 
         return findByKey(idempotencyKey)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new IllegalStateException(
                         "Saved claim could not be found"
                 ));
     }

@@ -1,8 +1,10 @@
+
 package com.frontline.tickets.model;
 
 import java.math.BigDecimal;
 
 public class TicketType {
+
     private final Long id;
     private final Long eventId;
     private final String name;
@@ -10,7 +12,14 @@ public class TicketType {
     private final int capacity;
     private final int claimedCount;
 
-    public TicketType(Long id, Long eventId, String name, BigDecimal price, int capacity, int claimedCount) {
+    public TicketType(
+            Long id,
+            Long eventId,
+            String name,
+            BigDecimal price,
+            int capacity,
+            int claimedCount) {
+
         this.id = id;
         this.eventId = eventId;
         this.name = name;
@@ -19,10 +28,27 @@ public class TicketType {
         this.claimedCount = claimedCount;
     }
 
-    public Long getId() { return id; }
-    public Long getEventId() { return eventId; }
-    public String getName() { return name; }
-    public BigDecimal getPrice() { return price; }
-    public int getCapacity() { return capacity; }
-    public int getClaimedCount(){return claimedCount;}
+    public Long getId() {
+        return id;
+    }
+
+    public Long getEventId() {
+        return eventId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public int getClaimedCount() {
+        return claimedCount;
+    }
 }

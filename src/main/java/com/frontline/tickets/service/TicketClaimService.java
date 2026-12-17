@@ -44,8 +44,7 @@ public class TicketClaimService {
         ticketClaimRepository.lockIdempotencyKey(idempotencyKey);
 
         // Check whether this idempotency key has been used before.
-        Optional<TicketClaim> existingClaim =
-                ticketClaimRepository.findByKey(idempotencyKey);
+        Optional<TicketClaim> existingClaim = ticketClaimRepository.findByKey(idempotencyKey);
 
         if (existingClaim.isPresent()) {
             TicketClaim existing = existingClaim.get();
@@ -68,14 +67,13 @@ public class TicketClaimService {
         Optional<Event> existingEvent = eventRepository.findById(eventId);
 
         if (existingEvent.isEmpty()) {
-            throw new NotFoundException("Event " + eventId + " Not found");
+            throw new NotFoundException("Event " + eventId + " not found");
         }
 
         Event event = existingEvent.get();
 
         // Find the ticket type.
-        Optional<TicketType> existingTicketType =
-                ticketTypeRepository.findById(ticketClaimRequest.ticketTypeId());
+        Optional<TicketType> existingTicketType = ticketTypeRepository.findById(ticketClaimRequest.ticketTypeId());
 
         if (existingTicketType.isEmpty()) {
             throw new NotFoundException("Ticket type not found");
@@ -88,7 +86,6 @@ public class TicketClaimService {
             throw new NotFoundException("Ticket type not available for this event");
         }
 
-        // Calculate the total price.
         BigDecimal totalPrice = ticketType.getPrice()
                 .multiply(BigDecimal.valueOf(ticketClaimRequest.quantity()));
 
@@ -99,7 +96,6 @@ public class TicketClaimService {
             throw new ConflictException("Not enough tickets available");
         }
 
-        // Create the claim.
         TicketClaim claim = new TicketClaim(
                 null,
                 eventId,
@@ -110,11 +106,9 @@ public class TicketClaimService {
                 totalPrice,
                 null,
                 event.getName(),
-                ticketType.getName()
-        );
+                ticketType.getName());
 
-        TicketClaim savedClaim =
-                ticketClaimRepository.save(claim, idempotencyKey);
+        TicketClaim savedClaim = ticketClaimRepository.save(claim, idempotencyKey);
 
         return toResponse(savedClaim);
     }
@@ -128,7 +122,6 @@ public class TicketClaimService {
                 ticketClaim.getQuantity(),
                 ticketClaim.getUnitPrice(),
                 ticketClaim.getTotalPrice(),
-                ticketClaim.getCreatedAt()
-        );
+                ticketClaim.getCreatedAt());
     }
 }
