@@ -1,5 +1,8 @@
+
 package com.frontline.tickets.controller;
+
 import java.net.URI;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -8,25 +11,69 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.frontline.tickets.dto.TicketClaimRequest;
-import com.frontline.tickets.service.TicketClaimService;
-import org.springframework.web.bind.annotation.RequestBody;
 import com.frontline.tickets.dto.TicketClaimResponse;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-    
-   
+import com.frontline.tickets.service.TicketClaimService;
+import com.frontline.tickets.web.GlobalExceptionHandler;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.Content;
 
 @RestController
 @RequestMapping("/api/events/{eventId}/claims")
 public class TicketClaimController {
+
     private final TicketClaimService ticketClaimService;
-   
-    public TicketClaimController(TicketClaimService ticketClaimService){
-        this.ticketClaimService=ticketClaimService;
+
+    public TicketClaimController(TicketClaimService ticketClaimService) {
+        this.ticketClaimService = ticketClaimService;
     }
 
+    @ApiResponses({
+    @ApiResponse(
+        responseCode = "201",
+        description = "Ticket claim created successfully",
+        headers = @Header(
+            name = "Location",
+            description = "URI of the newly created claim",
+            schema = @Schema(type = "string")
+        ),
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = TicketClaimResponse.class)
+        )
+    ),
+    @ApiResponse(
+        responseCode = "400",
+        description = "Invalid request data or missing required header",
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class)
+        )
+    ),
+    @ApiResponse(
+        responseCode = "404",
+        description = "Event or ticket type not found",
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class)
+        )
+    ),
+    @ApiResponse(
+        responseCode = "409",
+        description = "Insufficient ticket availability or claim conflict",
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class)
+        )
+    )
+})
     @PostMapping
     public ResponseEntity<TicketClaimResponse> createClaim(
             @PathVariable Long eventId,
@@ -44,5 +91,4 @@ public class TicketClaimController {
 
         return ResponseEntity.created(location).body(response);
     }
-
 }
