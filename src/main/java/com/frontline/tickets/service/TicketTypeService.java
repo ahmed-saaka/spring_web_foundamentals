@@ -1,5 +1,6 @@
 package com.frontline.tickets.service;
 
+import com.frontline.tickets.dto.TicketAvailabilityResponse;
 import com.frontline.tickets.dto.TicketTypeRequest;
 import com.frontline.tickets.dto.TicketTypeResponse;
 import com.frontline.tickets.exception.NotFoundException;
@@ -59,4 +60,13 @@ public class TicketTypeService {
     static TicketTypeResponse toResponse(TicketType t) {
         return new TicketTypeResponse(t.getId(), t.getEventId(), t.getName(), t.getPrice(), t.getCapacity());
     }
+
+    public TicketAvailabilityResponse getAvailability( Long eventId,Long ticketTypeId){
+        TicketType ticketType = find(eventId, ticketTypeId);
+            
+        int availableCount = ticketType.getCapacity()-ticketType.getClaimedCount();
+        return new TicketAvailabilityResponse(ticketType.getId(), ticketType.getName(), ticketType.getCapacity(), ticketType.getClaimedCount(), availableCount, 10);
+    
+      
+}
 }
