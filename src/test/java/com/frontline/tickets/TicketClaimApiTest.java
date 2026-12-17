@@ -16,6 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -65,6 +66,142 @@ class TicketClaimApiTest {
                         .content(CLAIM_BODY))
                 .andExpect(status().isCreated())
                 .andExpect(content().json(firstResponse));
+
+        mockMvc.perform(get("/api/events/1/ticket-types/2/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimedCount").value(1));
+    }
+
+    @Test
+    void returnsSameClaimWhenTwoRequestsUseSameKeyAtTheSameTime() throws Exception {
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+            Future<MvcResult> firstRequest = executor.submit(() -> {
+                ready.countDown();
+                start.await();
+
+                return mockMvc.perform(post("/api/events/1/claims")
+                                .header("Idempotency-Key", "same-key-concurrent-001")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CLAIM_BODY))
+                        .andReturn();
+            });
+
+            Future<MvcResult> secondRequest = executor.submit(() -> {
+                ready.countDown();
+                start.await();
+
+                return mockMvc.perform(post("/api/events/1/claims")
+                                .header("Idempotency-Key", "same-key-concurrent-001")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(CLAIM_BODY))
+                        .andReturn();
+            });
+
+            assertTrue(ready.await(5, TimeUnit.SECONDS),
+                    "Both requests should be ready");
+
+            start.countDown();
+
+            MvcResult firstResult = firstRequest.get(15, TimeUnit.SECONDS);
+            MvcResult secondResult = secondRequest.get(15, TimeUnit.SECONDS);
+
+            assertEquals(201, firstResult.getResponse().getStatus());
+            assertEquals(201, secondResult.getResponse().getStatus());
+
+            assertEquals(
+                    firstResult.getResponse().getContentAsString(),
+                    secondResult.getResponse().getContentAsString(),
+                    "Both requests should return the same claim"
+            );
+
+            mockMvc.perform(get("/api/events/1/ticket-types/2/availability"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.claimedCount").value(1));
+
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void rejectsSameKeyWithDifferentQuantity() throws Exception {
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-quantity")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CLAIM_BODY))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-quantity")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticketTypeId\":2,\"buyerId\":\"buyer-001\",\"quantity\":2}"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/events/1/ticket-types/2/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimedCount").value(1));
+    }
+
+    @Test
+    void rejectsSameKeyWithDifferentBuyer() throws Exception {
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-buyer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CLAIM_BODY))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-buyer")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticketTypeId\":2,\"buyerId\":\"buyer-002\",\"quantity\":1}"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/events/1/ticket-types/2/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimedCount").value(1));
+    }
+
+    @Test
+    void rejectsSameKeyWithDifferentTicketType() throws Exception {
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-type")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CLAIM_BODY))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-different-type")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticketTypeId\":1,\"buyerId\":\"buyer-001\",\"quantity\":1}"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/events/1/ticket-types/1/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimedCount").value(0));
+    }
+
+    @Test
+    void createsNewClaimWhenDifferentIdempotencyKeyIsUsed() throws Exception {
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-new-key-001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CLAIM_BODY))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/events/1/claims")
+                        .header("Idempotency-Key", "claim-new-key-002")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CLAIM_BODY))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/events/1/ticket-types/2/availability"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimedCount").value(2));
     }
 
     @Test
@@ -168,11 +305,16 @@ class TicketClaimApiTest {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    void rejectsClaimWhenIdempotencyKeyIsMissing() throws Exception {
-        mockMvc.perform(post("/api/events/1/claims")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(CLAIM_BODY))
-                .andExpect(status().isBadRequest());
-    }
+   @Test
+void rejectsClaimWhenIdempotencyKeyIsMissing() throws Exception {
+    mockMvc.perform(post("/api/events/1/claims")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(CLAIM_BODY))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message")
+                    .value("Required request header is missing: Idempotency-Key"))
+            .andExpect(jsonPath("$.fields").exists());
+}
 }
