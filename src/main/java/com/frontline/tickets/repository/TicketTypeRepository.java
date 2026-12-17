@@ -71,33 +71,39 @@ public class TicketTypeRepository {
 
     }
 
-    public TicketType save(TicketType t) {
-        if (t.getId()== null){
-            Long id = jdbcTemplate.queryForObject("INSERT INTO ticket_types (event_id,name,price,capacity,claimed_count) VALUES(?, ?, ?, ? ,?) RETURNING Id",
+public TicketType save(TicketType t) {
+    if (t.getId() == null) {
+        Long id = jdbcTemplate.queryForObject(
+                "INSERT INTO ticket_types (event_id, name, price, capacity, claimed_count) VALUES (?, ?, ?, ?, ?) RETURNING id",
                 Long.class,
                 t.getEventId(),
                 t.getName(),
                 t.getPrice(),
                 t.getCapacity(),
                 t.getClaimedCount()
-            );
-            return new TicketType(id, t.getEventId(),t.getName(),t.getPrice(), t.getCapacity(), t.getClaimedCount());
-        }
-        else
-        jdbcTemplate.update("UPDATE ticket_types SET event_id=?, name= ?, price=?, capacity= ?, claimed_count= ?  where id = ?",
-          t.getEventId(),
-           t.getName(),
+        );
+
+        return new TicketType(
+                id,
+                t.getEventId(),
+                t.getName(),
+                t.getPrice(),
+                t.getCapacity(),
+                t.getClaimedCount()
+        );
+    }
+
+    jdbcTemplate.update(
+            "UPDATE ticket_types SET event_id = ?, name = ?, price = ?, capacity = ? WHERE id = ?",
+            t.getEventId(),
+            t.getName(),
             t.getPrice(),
             t.getCapacity(),
-             t.getClaimedCount(),
             t.getId()
-           
-            );
-            return t;
+    );
 
-    
-    }
-    
+    return t;
+}
 
     public void deleteById(Long id) {
         jdbcTemplate.update("DELETE FROM ticket_types WHERE id = ?", id);
