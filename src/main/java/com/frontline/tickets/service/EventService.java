@@ -14,11 +14,17 @@ public class EventService {
 
     private final EventRepository events;
 
-    public EventService(EventRepository events) { this.events = events; }
+    public EventService(EventRepository events) {
+        this.events = events;
+    }
 
-    public List<EventResponse> list() { return events.findAll().stream().map(EventService::toResponse).toList(); }
+    public List<EventResponse> list() {
+        return events.findAll().stream().map(EventService::toResponse).toList();
+    }
 
-    public EventResponse get(Long id) { return toResponse(find(id)); }
+    public EventResponse get(Long id) {
+        return toResponse(find(id));
+    }
 
     public EventResponse create(EventRequest r) {
         return toResponse(events.save(new Event(null, r.name(), r.venue(), r.startsAt())));

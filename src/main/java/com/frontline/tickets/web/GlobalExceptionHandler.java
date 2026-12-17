@@ -4,6 +4,7 @@ package com.frontline.tickets.web;
 import com.frontline.tickets.exception.NotFoundException;
 import com.frontline.tickets.exception.ConflictException;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,8 +24,8 @@ public class GlobalExceptionHandler {
             int status,
             String error,
             String message,
-            Map<String, String> fields
-    ) {}
+            Map<String, String> fields) {
+    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {
@@ -41,14 +42,12 @@ public class GlobalExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
 
         ex.getBindingResult().getFieldErrors().forEach(
-                f -> fields.put(f.getField(), f.getDefaultMessage())
-        );
+                f -> fields.put(f.getField(), f.getDefaultMessage()));
 
         return build(
                 HttpStatus.BAD_REQUEST,
                 "Invalid request",
-                fields
-        );
+                fields);
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
@@ -56,22 +55,27 @@ public class GlobalExceptionHandler {
         return build(
                 HttpStatus.BAD_REQUEST,
                 "Required request header is missing: " + ex.getHeaderName(),
-                Map.of()
-        );
+                Map.of());
     }
 
     private ResponseEntity<ApiError> build(
             HttpStatus status,
             String message,
-            Map<String, String> fields
-    ) {
+            Map<String, String> fields) {
         return ResponseEntity.status(status)
                 .body(new ApiError(
                         Instant.now(),
                         status.value(),
                         status.getReasonPhrase(),
                         message,
-                        fields
-                ));
+                        fields));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> dataIntegrityViolation(DataIntegrityViolationException ex) {
+        return build(
+                HttpStatus.CONFLICT,
+                "The request conflicts with existing data or database constraints",
+                Map.of());
     }
 }

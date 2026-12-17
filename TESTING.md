@@ -16,10 +16,10 @@ The latest test run completed successfully on 17 December 2026.
 
 | Test class | Tests | Failures |
 |---|---:|---:|
-| EventApiTest | 5 | 0 |
+| EventApiTest | 7 | 0 |
 | TicketClaimApiTest | 12 | 0 |
 | TicketTypeApiTest | 7 | 0 |
-| **Total** | **24** | **0** |
+| **Total** | **26** | **0** |
 
 Build result: **BUILD SUCCESS**
 
@@ -45,6 +45,12 @@ The availability endpoint is also checked to confirm that ticket counts are upda
 ## Existing API tests
 
 The existing event and ticket-type API tests continue to pass. This helps verify that the new ticket claim feature has not broken the existing CRUD functionality.
+
+The event tests also verify that:
+
+- Deleting an event without existing claims succeeds.
+- Deleting an unknown event returns `404 Not Found`.
+- Deleting an event with existing ticket claims is rejected with `409 Conflict`, preserving the claim history.
 
 ## Test limitations
 
