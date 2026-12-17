@@ -1,5 +1,8 @@
 package com.frontline.tickets.controller;
+import java.net.URI;
+import jakarta.validation.Valid;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -7,11 +10,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.frontline.tickets.dto.TicketClaimRequest;
-import com.frontline.tickets.dto.TicketTypeResponse;
 import com.frontline.tickets.service.TicketClaimService;
 import org.springframework.web.bind.annotation.RequestBody;
-import jakarta.validation.Valid;
- import com.frontline.tickets.dto.TicketClaimResponse;
+import com.frontline.tickets.dto.TicketClaimResponse;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
     
    
 
@@ -23,18 +25,24 @@ public class TicketClaimController {
    
     public TicketClaimController(TicketClaimService ticketClaimService){
         this.ticketClaimService=ticketClaimService;
-
-
     }
 
-     @PostMapping
-     public TicketClaimResponse createClaim(@PathVariable Long eventId, @Valid @RequestBody TicketClaimRequest ticketClaimRequest, @RequestHeader("Idempotency-Key") String idempotencyKey){
-        return ticketClaimService.claim(eventId, ticketClaimRequest, idempotencyKey);
+    @PostMapping
+    public ResponseEntity<TicketClaimResponse> createClaim(
+            @PathVariable Long eventId,
+            @Valid @RequestBody TicketClaimRequest ticketClaimRequest,
+            @RequestHeader("Idempotency-Key") String idempotencyKey) {
 
-     }
+        TicketClaimResponse response =
+                ticketClaimService.claim(eventId, ticketClaimRequest, idempotencyKey);
 
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{claimId}")
+                .buildAndExpand(response.claimId())
+                .toUri();
 
-  
-
+        return ResponseEntity.created(location).body(response);
+    }
 
 }

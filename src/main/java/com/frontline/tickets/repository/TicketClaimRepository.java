@@ -3,7 +3,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
 import com.frontline.tickets.model.TicketClaim;
-import com.frontline.tickets.model.TicketType;
+
 
 import java.util.List;
 

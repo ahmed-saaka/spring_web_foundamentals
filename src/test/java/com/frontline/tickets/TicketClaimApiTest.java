@@ -37,8 +37,11 @@ class TicketClaimApiTest {
                         .header("Idempotency-Key", "claim-test-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLAIM_BODY))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.claimId").isNumber())
+                .andExpect(header().exists("Location"))
+                .andExpect(header().string("Location",
+                        org.hamcrest.Matchers.containsString("/api/events/1/claims/")))
                 .andExpect(jsonPath("$.eventId").value(1))
                 .andExpect(jsonPath("$.ticketTypeId").value(2))
                 .andExpect(jsonPath("$.buyerId").value("buyer-001"))
@@ -51,7 +54,7 @@ class TicketClaimApiTest {
                         .header("Idempotency-Key", "claim-retry-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLAIM_BODY))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andReturn();
 
         String firstResponse = firstResult.getResponse().getContentAsString();
@@ -60,7 +63,7 @@ class TicketClaimApiTest {
                         .header("Idempotency-Key", "claim-retry-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(CLAIM_BODY))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(content().json(firstResponse));
     }
 
@@ -76,7 +79,7 @@ class TicketClaimApiTest {
                         .header("Idempotency-Key", "claim-sold-out-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(firstClaim))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/events/2/claims")
                         .header("Idempotency-Key", "claim-sold-out-002")
@@ -128,8 +131,8 @@ class TicketClaimApiTest {
             int secondStatus = secondClaim.get(15, TimeUnit.SECONDS);
 
             assertTrue(
-                    (firstStatus == 200 && secondStatus == 409)
-                    || (firstStatus == 409 && secondStatus == 200),
+                    (firstStatus == 201 && secondStatus == 409)
+                    || (firstStatus == 409 && secondStatus == 201),
                     "One claim should succeed and the other should receive HTTP 409"
             );
 
@@ -152,7 +155,8 @@ class TicketClaimApiTest {
                         .header("Idempotency-Key", "claim-invalid-001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(invalidBody))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fields.quantity").exists());
     }
 
     @Test
