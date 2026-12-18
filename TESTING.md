@@ -71,6 +71,7 @@ In particular:
 - The concurrency tests use two simultaneous requests at a time; they do not represent every possible production traffic pattern.
 - Payment processing is not implemented or tested.
 - Authentication and authorization are outside the scope of this implementation.
+- The claim retrieval endpoint (`GET /api/events/{eventId}/claims/{claimId}`) does not currently enforce authentication or authorization. Anyone who can access the endpoint and identify a valid claim ID may retrieve claim details, including the buyer ID, ticket quantity, and pricing information. This is a known security limitation that should be addressed before production use.
 - Refunds and claim cancellations are not implemented or tested.
 
 The successful claim response represents a ticket claim, not a completed payment.
