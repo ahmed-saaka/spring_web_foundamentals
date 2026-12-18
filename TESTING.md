@@ -16,14 +16,14 @@ The latest test run completed successfully on 18 December 2026.
 
 | Result | Count |
 |---|---:|
-| Tests run | 36 |
+| Tests run | 37 |
 | Failures | 0 |
 | Errors | 0 |
 | Skipped | 0 |
 
 Build result: **BUILD SUCCESS**
 
-All 36 tests passed successfully.
+All 37 tests passed successfully.
 
 ## Ticket claim test coverage
 
@@ -45,6 +45,7 @@ The ticket claim tests cover:
 - Retrieving an existing claim using its claim ID and event ID.
 - Returning `404 Not Found` when a claim does not exist or does not belong to the specified event.
 - Rejecting buyer IDs that exceed the permitted length.
+- Rejecting a blank idempotency key.
 
 The availability endpoint is also checked to confirm that ticket counts are updated correctly after successful claims and remain unchanged after rejected duplicate requests.
 

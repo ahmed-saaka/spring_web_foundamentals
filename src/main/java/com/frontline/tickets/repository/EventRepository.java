@@ -19,7 +19,7 @@ public class EventRepository {
     }
 
     public List<Event> findAll() {
-        return jdbcTemplate.query("SELECT * FROM events ORDER BY id", (rs, rowNum) -> new Event(
+        return jdbcTemplate.query("SELECT id, name, venue, starts_at FROM events ORDER BY id", (rs, rowNum) -> new Event(
                 rs.getLong("id"),
                 rs.getString("name"),
                 rs.getString("venue"),
@@ -28,7 +28,7 @@ public class EventRepository {
 
     public Optional<Event> findById(Long id) {
         List<Event> events = jdbcTemplate.query(
-                "SELECT * FROM events WHERE id = ?",
+                "SELECT id, name, venue, starts_at FROM events WHERE id = ?",
                 ps -> ps.setLong(1, id),
                 (rs, rowNum) -> new Event(
                         rs.getLong("id"),

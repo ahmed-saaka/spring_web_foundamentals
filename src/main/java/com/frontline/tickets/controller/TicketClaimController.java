@@ -1,9 +1,9 @@
-
 package com.frontline.tickets.controller;
 
 import java.net.URI;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import org.springframework.http.ResponseEntity;
@@ -17,10 +17,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import com.frontline.tickets.dto.ApiError;
 import com.frontline.tickets.dto.TicketClaimRequest;
 import com.frontline.tickets.dto.TicketClaimResponse;
 import com.frontline.tickets.service.TicketClaimService;
-import com.frontline.tickets.web.GlobalExceptionHandler;
 
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -41,15 +41,15 @@ public class TicketClaimController {
 
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Ticket claim created successfully", headers = @Header(name = "Location", description = "URI of the newly created claim", schema = @Schema(type = "string")), content = @Content(mediaType = "application/json", schema = @Schema(implementation = TicketClaimResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Invalid request data or missing required header", content = @Content(mediaType = "application/json", schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class))),
-            @ApiResponse(responseCode = "404", description = "Event or ticket type not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class))),
-            @ApiResponse(responseCode = "409", description = "Insufficient ticket availability or claim conflict", content = @Content(mediaType = "application/json", schema = @Schema(implementation = GlobalExceptionHandler.ApiError.class)))
+            @ApiResponse(responseCode = "400", description = "Invalid request data or missing required header", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Event or ticket type not found", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Insufficient ticket availability or claim conflict", content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiError.class)))
     })
     @PostMapping
     public ResponseEntity<TicketClaimResponse> createClaim(
             @PathVariable Long eventId,
             @Valid @RequestBody TicketClaimRequest ticketClaimRequest,
-            @RequestHeader("Idempotency-Key")@Size(max =255) String idempotencyKey) {
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 255) String idempotencyKey) {
 
         TicketClaimResponse response = ticketClaimService.claim(eventId, ticketClaimRequest, idempotencyKey);
 

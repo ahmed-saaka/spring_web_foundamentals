@@ -48,6 +48,8 @@ public class TicketTypeController {
     }
 
     @GetMapping("/{ticketTypeId}/availability")
-    public TicketAvailabilityResponse getAvailability(@PathVariable Long eventId, @PathVariable Long ticketTypeId)
-    {return service.getAvailability(eventId,ticketTypeId);}
+    public TicketAvailabilityResponse getAvailability(@PathVariable Long eventId,
+                                                      @PathVariable Long ticketTypeId) {
+        return service.getAvailability(eventId, ticketTypeId);
+    }
 }

@@ -116,7 +116,7 @@ On successful creation, the API returns:
 
 - HTTP `201 Created`.
 - The claim details.
-- A `Location` header pointing to `/api/claims/{claimId}`.
+- A `Location` header pointing to `/api/events/{eventId}/claims/{claimId}`.
 
 A claim is created only when enough tickets are available for the entire requested quantity.
 
@@ -283,7 +283,7 @@ Customers should be able to retrieve the details of a successful claim.
 
 **Endpoint**
 
-`GET /api/claims/{claimId}`
+`GET /api/events/{eventId}/claims/{claimId}`
 
 The API returns:
 

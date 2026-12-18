@@ -1,4 +1,3 @@
-
 package com.frontline.tickets.model;
 
 import java.math.BigDecimal;

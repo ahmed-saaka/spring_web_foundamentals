@@ -45,12 +45,15 @@ CREATE TABLE IF NOT EXISTS ticket_claims (
 
     CONSTRAINT fk_claim_event
         FOREIGN KEY (event_id)
-        REFERENCES events (id),
+        REFERENCES events (id)
+        ON DELETE RESTRICT,
 
     CONSTRAINT fk_claim_ticket_type
         FOREIGN KEY (ticket_type_id)
-        REFERENCES ticket_types (id),
+        REFERENCES ticket_types (id)
+        ON DELETE RESTRICT,
 
+    -- Must match TicketClaimRules.MAX_CLAIM_QUANTITY.
     CONSTRAINT chk_claim_quantity
         CHECK (quantity >= 1 AND quantity <= 10),
 
