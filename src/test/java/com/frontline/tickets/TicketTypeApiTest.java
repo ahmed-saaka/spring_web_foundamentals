@@ -66,9 +66,43 @@ class TicketTypeApiTest {
     @Test
     void rejectsAnInvalidTicketType() throws Exception {
         mockMvc.perform(post("/api/events/1/ticket-types").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Free\",\"capacity\":0}"))
+                .content("{\"name\":\"Free\",\"capacity\":0}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.price").exists())
                 .andExpect(jsonPath("$.fields.capacity").exists());
+    }
+
+    @Test
+    void rejectsTicketTypeWhenNameExceedsMaximumLength() throws Exception {
+        String longName = "V".repeat(101);
+
+        String requestBody = """
+                {
+                    "name": "%s",
+                    "price": 450.00,
+                    "capacity": 40
+                }
+                """.formatted(longName);
+
+        mockMvc.perform(post("/api/events/1/ticket-types")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsTicketTypeWhenPriceHasMoreThanTwoDecimalPlaces() throws Exception {
+        String requestBody = """
+                {
+                    "name": "VIP",
+                    "price": 450.123,
+                    "capacity": 40
+                }
+                """;
+
+        mockMvc.perform(post("/api/events/1/ticket-types")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -21,8 +21,7 @@ class EventApiTest {
     @Autowired
     private MockMvc mockMvc;
 
-    private static final String BODY =
-            "{\"name\":\"Afrobeats Live\",\"venue\":\"Cape Coast Castle grounds\",\"startsAt\":\"2027-03-06T18:00:00\"}";
+    private static final String BODY = "{\"name\":\"Afrobeats Live\",\"venue\":\"Cape Coast Castle grounds\",\"startsAt\":\"2027-03-06T18:00:00\"}";
 
     @Test
     void listsEvents() throws Exception {
@@ -57,9 +56,64 @@ class EventApiTest {
     @Test
     void rejectsAnInvalidEvent() throws Exception {
         mockMvc.perform(post("/api/events").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"\",\"venue\":\"Accra\"}"))
+                .content("{\"name\":\"\",\"venue\":\"Accra\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields.name").exists())
                 .andExpect(jsonPath("$.fields.startsAt").exists());
+    }
+
+    @Test
+    void returnsNotFoundWhenDeletingAnUnknownEvent() throws Exception {
+        mockMvc.perform(delete("/api/events/999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void preventsDeletingAnEventWithExistingClaims() throws Exception {
+        mockMvc.perform(post("/api/events/2/claims")
+                .header("Idempotency-Key", "event-delete-protection-001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"ticketTypeId\":3,\"buyerId\":\"buyer-001\",\"quantity\":1}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/events/2"))
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(get("/api/events/2"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void rejectsEventWhenNameExceedsMaximumLength() throws Exception {
+        String longName = "N".repeat(151);
+        String requestBody = """
+                {
+                    "name": "%s",
+                    "venue": "Accra Sports Stadium",
+                    "startsAt": "2027-03-06T18:00:00"
+                }
+                """.formatted(longName);
+
+        mockMvc.perform(post("/api/events")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsEventWhenVenueExceedsMaximumLength() throws Exception {
+        String longVenue = "V".repeat(201);
+        String requestBody = """
+                {
+                    "name": "Afrobeats Live",
+                    "venue": "%s",
+                    "startsAt": "2027-03-06T18:00:00"
+                }
+                """.formatted(longVenue);
+
+        mockMvc.perform(post("/api/events")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
     }
 }

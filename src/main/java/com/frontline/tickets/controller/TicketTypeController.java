@@ -1,5 +1,6 @@
 package com.frontline.tickets.controller;
 
+import com.frontline.tickets.dto.TicketAvailabilityResponse;
 import com.frontline.tickets.dto.TicketTypeRequest;
 import com.frontline.tickets.dto.TicketTypeResponse;
 import com.frontline.tickets.service.TicketTypeService;
@@ -45,4 +46,8 @@ public class TicketTypeController {
         service.delete(eventId, id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/{ticketTypeId}/availability")
+    public TicketAvailabilityResponse getAvailability(@PathVariable Long eventId, @PathVariable Long ticketTypeId)
+    {return service.getAvailability(eventId,ticketTypeId);}
 }
