@@ -4,6 +4,8 @@ package com.frontline.tickets.web;
 import com.frontline.tickets.exception.NotFoundException;
 import com.frontline.tickets.exception.ConflictException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     public record ApiError(
             Instant timestamp,
@@ -73,6 +77,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> dataIntegrityViolation(DataIntegrityViolationException ex) {
+        logger.warn("Request rejected because it violated a database constraint");
         return build(
                 HttpStatus.CONFLICT,
                 "The request conflicts with existing data or database constraints",

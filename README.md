@@ -23,15 +23,18 @@ Create two PostgreSQL databases:
 - `frontline_tickets` – application database
 - `frontline_tickets_test` – test database
 
-Set the `DB_PASSWORD` environment variable to the password for your PostgreSQL user before running the application.
+Set the `DB_PASSWORD` environment variable to the password for your PostgreSQL user before running the application. The default database URL and username are configured for local development, and can be overridden with environment variables.
 
 For PowerShell:
 
 ```powershell
 $env:DB_PASSWORD="your_postgres_password"
+# Optional overrides when your local PostgreSQL settings differ
+$env:DB_URL="jdbc:postgresql://localhost:5432/frontline_tickets"
+$env:DB_USERNAME="postgres"
 ```
 
-The database connection settings are configured in the application's properties files.
+The test suite uses `frontline_tickets_test` by default. Set `TEST_DB_URL` if the test database is hosted at a different URL. The application and test configurations both use `DB_USERNAME` and `DB_PASSWORD`; no database password is stored in the project files.
 
 ## Running the application
 
