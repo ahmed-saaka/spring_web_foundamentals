@@ -40,7 +40,6 @@ CREATE TABLE IF NOT EXISTS ticket_claims (
     total_price NUMERIC(12,2) NOT NULL,
     idempotency_key VARCHAR(255) NOT NULL,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     CONSTRAINT ticket_claims_idempotency_key_key
         UNIQUE (idempotency_key),
 
@@ -61,3 +60,8 @@ CREATE TABLE IF NOT EXISTS ticket_claims (
     CONSTRAINT chk_claim_unit_price
         CHECK (unit_price >= 0)
 );
+CREATE INDEX IF NOT EXISTS idx_ticket_claims_event_id
+    ON ticket_claims (event_id);
+
+CREATE INDEX IF NOT EXISTS idx_ticket_claims_ticket_type_id
+    ON ticket_claims (ticket_type_id);

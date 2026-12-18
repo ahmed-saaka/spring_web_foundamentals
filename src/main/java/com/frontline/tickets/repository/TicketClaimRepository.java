@@ -31,10 +31,28 @@ public class TicketClaimRepository {
                         rs.getBigDecimal("total_price"),
                         rs.getTimestamp("created_at").toLocalDateTime(),
                         rs.getString("event_name"),
-                        rs.getString("ticket_type_name")
-                ),
-                idempotencyKey
-        );
+                        rs.getString("ticket_type_name")),
+                idempotencyKey);
+
+        return ticketClaims.stream().findFirst();
+    }
+
+    public Optional<TicketClaim> findByIdAndEventId(Long claimId, Long eventId) {
+        List<TicketClaim> ticketClaims = jdbcTemplate.query(
+                "SELECT * FROM ticket_claims WHERE id = ? AND event_id = ?",
+                (rs, numRow) -> new TicketClaim(
+                        rs.getLong("id"),
+                        rs.getLong("event_id"),
+                        rs.getLong("ticket_type_id"),
+                        rs.getString("buyer_id"),
+                        rs.getInt("quantity"),
+                        rs.getBigDecimal("unit_price"),
+                        rs.getBigDecimal("total_price"),
+                        rs.getTimestamp("created_at").toLocalDateTime(),
+                        rs.getString("event_name"),
+                        rs.getString("ticket_type_name")),
+                claimId,
+                eventId);
 
         return ticketClaims.stream().findFirst();
     }
@@ -44,16 +62,12 @@ public class TicketClaimRepository {
                 "UPDATE ticket_types SET claimed_count = claimed_count + ? WHERE id = ? AND claimed_count + ? <= capacity",
                 quantity,
                 ticketTypeId,
-                quantity
-        );
+                quantity);
 
         return updatedRows > 0;
     }
 
     public TicketClaim save(TicketClaim t, String idempotencyKey) {
-        if (t.getId() != null) {
-            return t;
-        }
 
         jdbcTemplate.update(
                 "INSERT INTO ticket_claims(event_id,ticket_type_id,buyer_id,quantity,unit_price,total_price,event_name,ticket_type_name,idempotency_key) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -65,13 +79,11 @@ public class TicketClaimRepository {
                 t.getTotalPrice(),
                 t.getEventName(),
                 t.getTicketTypeName(),
-                idempotencyKey
-        );
+                idempotencyKey);
 
         return findByKey(idempotencyKey)
                 .orElseThrow(() -> new IllegalStateException(
-                        "Saved claim could not be found"
-                ));
+                        "Saved claim could not be found"));
     }
 
     public void lockIdempotencyKey(String idempotencyKey) {
@@ -83,7 +95,6 @@ public class TicketClaimRepository {
                         statement.execute();
                     }
                     return null;
-                }
-        );
+                });
     }
 }

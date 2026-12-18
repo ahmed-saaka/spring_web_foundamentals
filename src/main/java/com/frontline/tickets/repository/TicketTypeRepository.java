@@ -17,17 +17,6 @@ public class TicketTypeRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public List<TicketType> findAll() {
-        return jdbcTemplate.query("SELECT * FROM ticket_types ORDER BY id", (rs, rowNum) -> new TicketType(
-                rs.getLong("id"),
-                rs.getLong("event_id"),
-                rs.getString("name"),
-                rs.getBigDecimal("price"),
-                rs.getInt("capacity"),
-                rs.getInt("claimed_count")));
-
-    }
-
     public List<TicketType> findByEventId(Long eventId) {
         return jdbcTemplate.query("SELECT * FROM ticket_types WHERE event_id = ?",
                 (rs, numRow) -> new TicketType(
@@ -45,7 +34,7 @@ public class TicketTypeRepository {
 
     public Optional<TicketType> findById(Long id) {
 
-        List<TicketType> ticketTypes = jdbcTemplate.query("SELECt * FROM ticket_types WHERE id = ?",
+        List<TicketType> ticketTypes = jdbcTemplate.query("SELECT * FROM ticket_types WHERE id = ?",
                 (rs, rowNum) -> new TicketType(
                         rs.getLong("id"),
                         rs.getLong("event_id"),

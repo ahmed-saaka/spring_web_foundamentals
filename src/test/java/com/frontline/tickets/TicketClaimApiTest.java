@@ -49,6 +49,49 @@ class TicketClaimApiTest {
     }
 
     @Test
+    void successfullyRetrievesExistingClaim() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/events/1/claims")
+                .header("Idempotency-Key", "claim-get-test-001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CLAIM_BODY))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String location = result.getResponse().getHeader("Location");
+
+        mockMvc.perform(get(location))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.claimId").isNumber())
+                .andExpect(jsonPath("$.eventId").value(1))
+                .andExpect(jsonPath("$.ticketTypeId").value(2))
+                .andExpect(jsonPath("$.buyerId").value("buyer-001"))
+                .andExpect(jsonPath("$.quantity").value(1));
+    }
+
+    @Test
+    void returnsNotFoundWhenClaimBelongsToAnotherEvent() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/events/1/claims")
+                .header("Idempotency-Key", "claim-wrong-event-get-001")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CLAIM_BODY))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String location = result.getResponse().getHeader("Location");
+
+        String claimId = location.substring(location.lastIndexOf("/") + 1);
+
+        mockMvc.perform(get("/api/events/2/claims/" + claimId))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void returnsNotFoundWhenClaimDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/events/1/claims/999999"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void returnsExistingClaimWhenSameIdempotencyKeyIsReused() throws Exception {
         MvcResult firstResult = mockMvc.perform(post("/api/events/1/claims")
                 .header("Idempotency-Key", "claim-retry-001")
@@ -332,6 +375,17 @@ class TicketClaimApiTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsClaimWhenIdempotencyKeyExceedsMaximumLength() throws Exception {
+        String longKey = "k".repeat(256);
+
+        mockMvc.perform(post("/api/events/1/claims")
+                .header("Idempotency-Key", longKey)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CLAIM_BODY))
+                .andExpect(status().isBadRequest());
     }
 
 }

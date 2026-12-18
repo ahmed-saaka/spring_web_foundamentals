@@ -113,6 +113,15 @@ public class TicketClaimService {
         return toResponse(savedClaim);
     }
 
+    public TicketClaimResponse findByIdAndEventId(Long claimId, Long eventId) {
+        TicketClaim ticketClaim = ticketClaimRepository
+                .findByIdAndEventId(claimId, eventId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Ticket claim not found"));
+
+        return toResponse(ticketClaim);
+    }
+
     private TicketClaimResponse toResponse(TicketClaim ticketClaim) {
         return new TicketClaimResponse(
                 ticketClaim.getId(),

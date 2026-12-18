@@ -2,6 +2,9 @@
 package com.frontline.tickets.web;
 
 import com.frontline.tickets.exception.NotFoundException;
+
+import jakarta.validation.ConstraintViolationException;
+
 import com.frontline.tickets.exception.ConflictException;
 
 import org.slf4j.Logger;
@@ -82,5 +85,19 @@ public class GlobalExceptionHandler {
                 HttpStatus.CONFLICT,
                 "The request conflicts with existing data or database constraints",
                 Map.of());
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiError> constraintViolation(ConstraintViolationException ex) {
+        Map<String, String> fields = new LinkedHashMap<>();
+
+        ex.getConstraintViolations().forEach(violation -> fields.put(
+                violation.getPropertyPath().toString(),
+                violation.getMessage()));
+
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "Invalid request",
+                fields);
     }
 }
