@@ -12,18 +12,18 @@ The tests use a separate PostgreSQL database named `frontline_tickets_test`, kee
 
 ## Latest test results
 
-The latest test run completed successfully on 17 December 2026.
+The latest test run completed successfully on 18 December 2026.
 
-| Test class | Tests | Failures |
-|---|---:|---:|
-| EventApiTest | 7 | 0 |
-| TicketClaimApiTest | 14 | 0 |
-| TicketTypeApiTest | 7 | 0 |
-| **Total** | **28** | **0** |
+| Result | Count |
+|---|---:|
+| Tests run | 36 |
+| Failures | 0 |
+| Errors | 0 |
+| Skipped | 0 |
 
 Build result: **BUILD SUCCESS**
 
-No tests failed, produced errors, or were skipped.
+All 36 tests passed successfully.
 
 ## Ticket claim test coverage
 
@@ -41,6 +41,10 @@ The ticket claim tests cover:
 - Returning `404 Not Found` when the requested ticket type does not exist.
 - Rejecting a ticket type that belongs to a different event with `404 Not Found`.
 - Rejecting requests that do not include the required `Idempotency-Key` header.
+- Rejecting an idempotency key that exceeds the permitted length.
+- Retrieving an existing claim using its claim ID and event ID.
+- Returning `404 Not Found` when a claim does not exist or does not belong to the specified event.
+- Rejecting buyer IDs that exceed the permitted length.
 
 The availability endpoint is also checked to confirm that ticket counts are updated correctly after successful claims and remain unchanged after rejected duplicate requests.
 
@@ -53,6 +57,10 @@ The event tests also verify that:
 - Deleting an event without existing claims succeeds.
 - Deleting an unknown event returns `404 Not Found`.
 - Deleting an event with existing ticket claims is rejected with `409 Conflict`, preserving the claim history.
+- Event names exceeding the permitted length are rejected.
+- Event venues exceeding the permitted length are rejected.
+
+Ticket-type validation tests also cover name length and price precision constraints.
 
 ## Test limitations
 

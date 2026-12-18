@@ -77,19 +77,20 @@ A generated OpenAPI specification is also included in `openapi.json`.
 | POST | `/api/events/{eventId}/ticket-types` | Create a ticket type |
 | PUT | `/api/events/{eventId}/ticket-types/{id}` | Update a ticket type |
 | DELETE | `/api/events/{eventId}/ticket-types/{id}` | Delete a ticket type |
+| GET | `/api/events/{eventId}/ticket-types/{ticketTypeId}/availability` | Check ticket availability |
 
 ### Ticket claims
 
 | Method | Path | Description |
 |---|---|---|
 | POST | `/api/events/{eventId}/claims` | Claim tickets for an event |
-| GET | `/api/events/{eventId}/ticket-types/{ticketTypeId}/availability` | Check ticket availability |
+| GET | `/api/events/{eventId}/claims/{claimId}` | Retrieve a claim belonging to an event |
 
-Ticket claims require an `Idempotency-Key` request header. Repeating a request with the same key returns the previously saved claim instead of creating another claim.
+Ticket claims require an `Idempotency-Key` request header. Repeating a request with the same key and the same request details returns the previously saved claim instead of creating another claim. Reusing the same key with different request details returns `409 Conflict`.
 
-The claim operation checks available capacity before reserving tickets. Inventory updates and claim history are stored in the database within a transaction.
+The claim operation checks available capacity before reserving tickets. Requests that exceed available capacity are rejected. Inventory updates and claim history are stored in the database within a transaction.
 
-Successful claims return `201 Created` and a `Location` header.
+Successful claims return `201 Created` and a `Location` header pointing to the created claim.
 
 ## Testing
 

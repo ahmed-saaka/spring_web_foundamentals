@@ -82,4 +82,38 @@ class EventApiTest {
         mockMvc.perform(get("/api/events/2"))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void rejectsEventWhenNameExceedsMaximumLength() throws Exception {
+        String longName = "N".repeat(151);
+        String requestBody = """
+                {
+                    "name": "%s",
+                    "venue": "Accra Sports Stadium",
+                    "startsAt": "2027-03-06T18:00:00"
+                }
+                """.formatted(longName);
+
+        mockMvc.perform(post("/api/events")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void rejectsEventWhenVenueExceedsMaximumLength() throws Exception {
+        String longVenue = "V".repeat(201);
+        String requestBody = """
+                {
+                    "name": "Afrobeats Live",
+                    "venue": "%s",
+                    "startsAt": "2027-03-06T18:00:00"
+                }
+                """.formatted(longVenue);
+
+        mockMvc.perform(post("/api/events")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
 }

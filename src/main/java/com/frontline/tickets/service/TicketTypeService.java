@@ -8,6 +8,7 @@ import com.frontline.tickets.model.TicketType;
 import com.frontline.tickets.repository.EventRepository;
 import com.frontline.tickets.repository.TicketTypeRepository;
 import org.springframework.stereotype.Service;
+import com.frontline.tickets.TicketClaimRules;
 
 import java.util.List;
 
@@ -27,7 +28,9 @@ public class TicketTypeService {
         return ticketTypes.findByEventId(eventId).stream().map(TicketTypeService::toResponse).toList();
     }
 
-    public TicketTypeResponse get(Long eventId, Long id) { return toResponse(find(eventId, id)); }
+    public TicketTypeResponse get(Long eventId, Long id) {
+        return toResponse(find(eventId, id));
+    }
 
     public TicketTypeResponse create(Long eventId, TicketTypeRequest r) {
         requireEvent(eventId);
@@ -36,7 +39,8 @@ public class TicketTypeService {
 
     public TicketTypeResponse update(Long eventId, Long id, TicketTypeRequest r) {
         TicketType existing = find(eventId, id);
-        return toResponse(ticketTypes.save(new TicketType(id, eventId, r.name(), r.price(), r.capacity(), existing.getClaimedCount())));
+        return toResponse(ticketTypes
+                .save(new TicketType(id, eventId, r.name(), r.price(), r.capacity(), existing.getClaimedCount())));
     }
 
     public void delete(Long eventId, Long id) {
@@ -61,12 +65,12 @@ public class TicketTypeService {
         return new TicketTypeResponse(t.getId(), t.getEventId(), t.getName(), t.getPrice(), t.getCapacity());
     }
 
-    public TicketAvailabilityResponse getAvailability( Long eventId,Long ticketTypeId){
+    public TicketAvailabilityResponse getAvailability(Long eventId, Long ticketTypeId) {
         TicketType ticketType = find(eventId, ticketTypeId);
-            
-        int availableCount = ticketType.getCapacity()-ticketType.getClaimedCount();
-        return new TicketAvailabilityResponse(ticketType.getId(), ticketType.getName(), ticketType.getCapacity(), ticketType.getClaimedCount(), availableCount, 10);
-    
-      
-}
+
+        int availableCount = ticketType.getCapacity() - ticketType.getClaimedCount();
+        return new TicketAvailabilityResponse(ticketType.getId(), ticketType.getName(), ticketType.getCapacity(),
+                ticketType.getClaimedCount(), availableCount, TicketClaimRules.MAX_CLAIM_QUANTITY);
+
+    }
 }
