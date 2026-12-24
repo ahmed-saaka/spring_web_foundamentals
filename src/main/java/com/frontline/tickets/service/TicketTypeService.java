@@ -8,7 +8,7 @@ import com.frontline.tickets.model.TicketType;
 import com.frontline.tickets.repository.EventRepository;
 import com.frontline.tickets.repository.TicketTypeRepository;
 import org.springframework.stereotype.Service;
-import com.frontline.tickets.TicketClaimRules;
+import com.frontline.tickets.domain.TicketClaimRules;
 
 import java.util.List;
 

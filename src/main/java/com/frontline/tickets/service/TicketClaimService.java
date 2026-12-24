@@ -1,4 +1,3 @@
-
 package com.frontline.tickets.service;
 
 import java.math.BigDecimal;
@@ -41,6 +40,8 @@ public class TicketClaimService {
             TicketClaimRequest ticketClaimRequest,
             String idempotencyKey) {
 
+        // Serialise requests that share an idempotency key. The advisory lock is
+        // released when this transaction commits or rolls back.
         ticketClaimRepository.lockIdempotencyKey(idempotencyKey);
 
         // Check whether this idempotency key has been used before.

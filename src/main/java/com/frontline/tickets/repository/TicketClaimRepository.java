@@ -1,4 +1,3 @@
-
 package com.frontline.tickets.repository;
 
 import java.util.List;
@@ -12,6 +11,10 @@ import com.frontline.tickets.model.TicketClaim;
 @Repository
 public class TicketClaimRepository {
 
+    private static final String CLAIM_COLUMNS =
+            "id, event_id, ticket_type_id, buyer_id, quantity, unit_price, total_price, created_at, "
+            + "event_name, ticket_type_name";
+
     private final JdbcTemplate jdbcTemplate;
 
     public TicketClaimRepository(JdbcTemplate jdbcTemplate) {
@@ -20,8 +23,8 @@ public class TicketClaimRepository {
 
     public Optional<TicketClaim> findByKey(String idempotencyKey) {
         List<TicketClaim> ticketClaims = jdbcTemplate.query(
-                "SELECT * FROM ticket_claims WHERE idempotency_key = ?",
-                (rs, numRow) -> new TicketClaim(
+                "SELECT " + CLAIM_COLUMNS + " FROM ticket_claims WHERE idempotency_key = ? LIMIT 1",
+                (rs, rowNum) -> new TicketClaim(
                         rs.getLong("id"),
                         rs.getLong("event_id"),
                         rs.getLong("ticket_type_id"),
@@ -39,8 +42,8 @@ public class TicketClaimRepository {
 
     public Optional<TicketClaim> findByIdAndEventId(Long claimId, Long eventId) {
         List<TicketClaim> ticketClaims = jdbcTemplate.query(
-                "SELECT * FROM ticket_claims WHERE id = ? AND event_id = ?",
-                (rs, numRow) -> new TicketClaim(
+                "SELECT " + CLAIM_COLUMNS + " FROM ticket_claims WHERE id = ? AND event_id = ?",
+                (rs, rowNum) -> new TicketClaim(
                         rs.getLong("id"),
                         rs.getLong("event_id"),
                         rs.getLong("ticket_type_id"),
@@ -68,8 +71,7 @@ public class TicketClaimRepository {
     }
 
     public TicketClaim save(TicketClaim t, String idempotencyKey) {
-
-        jdbcTemplate.update(
+        int inserted = jdbcTemplate.update(
                 "INSERT INTO ticket_claims(event_id,ticket_type_id,buyer_id,quantity,unit_price,total_price,event_name,ticket_type_name,idempotency_key) VALUES(?,?,?,?,?,?,?,?,?)",
                 t.getEventId(),
                 t.getTicketTypeId(),
@@ -80,6 +82,10 @@ public class TicketClaimRepository {
                 t.getEventName(),
                 t.getTicketTypeName(),
                 idempotencyKey);
+
+        if (inserted != 1) {
+            throw new IllegalStateException("Claim insert did not create exactly one row");
+        }
 
         return findByKey(idempotencyKey)
                 .orElseThrow(() -> new IllegalStateException(

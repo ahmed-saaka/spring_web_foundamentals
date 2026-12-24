@@ -1,6 +1,6 @@
 package com.frontline.tickets.dto;
 
-import com.frontline.tickets.TicketClaimRules;
+import com.frontline.tickets.domain.TicketClaimRules;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -20,5 +20,5 @@ public record TicketClaimRequest(
         @Max(TicketClaimRules.MAX_CLAIM_QUANTITY)
         int quantity
 ) {
-    
+
 }

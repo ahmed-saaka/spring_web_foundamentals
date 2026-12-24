@@ -388,4 +388,13 @@ class TicketClaimApiTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void rejectsClaimWhenIdempotencyKeyIsBlank() throws Exception {
+        mockMvc.perform(post("/api/events/1/claims")
+                .header("Idempotency-Key", "   ")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CLAIM_BODY))
+                .andExpect(status().isBadRequest());
+    }
+
 }

@@ -36,6 +36,10 @@ $env:DB_USERNAME="postgres"
 
 The test suite uses `frontline_tickets_test` by default. Set `TEST_DB_URL` if the test database is hosted at a different URL. The application and test configurations both use `DB_USERNAME` and `DB_PASSWORD`; no database password is stored in the project files.
 
+The application fails to start if `DB_PASSWORD` is not set, because the property has no default value.
+
+On startup the application runs `src/main/resources/schema.sql` to create its tables. The tests also load `src/test/resources/test-data.sql`. `spring.sql.init.mode=always` runs these scripts on every start. That is acceptable for this lab but is not production-safe; use a migration tool before deploying.
+
 ## Running the application
 
 ```bash
@@ -108,3 +112,5 @@ The tests use the separate `frontline_tickets_test` database.
 - `openapi.json` – generated OpenAPI specification.
 - `TESTING.md` – test execution, results and limitations.
 - `DESIGN_RATIONALE.md` – implementation decisions and design reasoning.
+- `src/main/resources/schema.sql` – database schema applied on startup.
+- `src/test/resources/test-data.sql` – sample data loaded for the tests.

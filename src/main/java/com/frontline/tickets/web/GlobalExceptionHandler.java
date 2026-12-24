@@ -1,12 +1,10 @@
-
 package com.frontline.tickets.web;
 
+import com.frontline.tickets.dto.ApiError;
+import com.frontline.tickets.exception.ConflictException;
 import com.frontline.tickets.exception.NotFoundException;
 
 import jakarta.validation.ConstraintViolationException;
-
-import com.frontline.tickets.exception.ConflictException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -26,13 +24,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    public record ApiError(
-            Instant timestamp,
-            int status,
-            String error,
-            String message,
-            Map<String, String> fields) {
-    }
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {
